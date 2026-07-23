@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Tic Tac Toe | Premium Cyberpunk Edition</title>
+    <meta name="description" content="A visually stunning, modern cyberpunk Tic Tac Toe game featuring single player vs AI (Unbeatable Minimax), 2-player local mode, sound effects, and confetti celebrations.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Particle Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-gamepad logo-icon"></i>
+                <h1 class="logo-title">TIC TAC <span class="highlight">TOE</span></h1>
+            </div>
+            <div class="top-controls">
+                <button id="sound-toggle-btn" class="icon-btn" title="Toggle Sound Effects" aria-label="Toggle Sound">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Card -->
+        <main class="game-card">
+            <!-- Mode & Difficulty Selection Bar -->
+            <section class="settings-bar">
+                <div class="mode-selector" role="tablist" aria-label="Game Mode Select">
+                    <button id="mode-pvp" class="mode-btn active" role="tab" aria-selected="true" data-mode="pvp">
+                        <i class="fa-solid fa-users"></i> 2 Player
+                    </button>
+                    <button id="mode-ai" class="mode-btn" role="tab" aria-selected="false" data-mode="ai">
+                        <i class="fa-solid fa-robot"></i> vs AI
+                    </button>
+                </div>
+
+                <div id="ai-difficulty-container" class="difficulty-selector hidden">
+                    <label for="difficulty-select" class="sr-only">AI Difficulty</label>
+                    <select id="difficulty-select" class="styled-select" aria-label="Select AI Difficulty">
+                        <option value="easy">Easy AI</option>
+                        <option value="medium">Medium AI</option>
+                        <option value="impossible" selected>Impossible AI</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Scoreboard -->
+            <section class="scoreboard">
+                <div class="score-card player-x-card active-turn" id="card-x">
+                    <div class="score-label">
+                        <span class="symbol-badge symbol-x">X</span>
+                        <span id="player-x-name" class="player-name">Player X</span>
+                    </div>
+                    <div id="score-x" class="score-value">0</div>
+                </div>
+
+                <div class="score-card draw-card">
+                    <div class="score-label">
+                        <i class="fa-solid fa-handshake symbol-badge symbol-tie"></i>
+                        <span class="player-name">Ties</span>
+                    </div>
+                    <div id="score-ties" class="score-value">0</div>
+                </div>
+
+                <div class="score-card player-o-card" id="card-o">
+                    <div class="score-label">
+                        <span class="symbol-badge symbol-o">O</span>
+                        <span id="player-o-name" class="player-name">Player O</span>
+                    </div>
+                    <div id="score-o" class="score-value">0</div>
+                </div>
+            </section>
+
+            <!-- Turn Status Indicator Bar -->
+            <div class="status-bar" id="status-bar">
+                <span id="turn-indicator-text">Player <span class="accent-x">X</span>'s Turn</span>
+            </div>
+
+            <!-- Game Board Grid -->
+            <div class="board-wrapper">
+                <div class="board" id="board" role="grid" aria-label="Tic Tac Toe Grid">
+                    <button class="cell" data-cell-index="0" aria-label="Cell 1"></button>
+                    <button class="cell" data-cell-index="1" aria-label="Cell 2"></button>
+                    <button class="cell" data-cell-index="2" aria-label="Cell 3"></button>
+                    <button class="cell" data-cell-index="3" aria-label="Cell 4"></button>
+                    <button class="cell" data-cell-index="4" aria-label="Cell 5"></button>
+                    <button class="cell" data-cell-index="5" aria-label="Cell 6"></button>
+                    <button class="cell" data-cell-index="6" aria-label="Cell 7"></button>
+                    <button class="cell" data-cell-index="7" aria-label="Cell 8"></button>
+                    <button class="cell" data-cell-index="8" aria-label="Cell 9"></button>
+
+                    <!-- Winning Line Overlay -->
+                    <div id="winning-line" class="winning-line"></div>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <footer class="action-footer">
+                <button id="reset-board-btn" class="btn btn-secondary">
+                    <i class="fa-solid fa-arrow-rotate-left"></i> Restart Board
+                </button>
+                <button id="reset-all-btn" class="btn btn-ghost">
+                    <i class="fa-solid fa-trash-can"></i> Reset Scores
+                </button>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Win / Draw Modal Overlay -->
+    <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-content glass-card">
+            <canvas id="confetti-canvas"></canvas>
+            <div class="modal-icon-wrap" id="modal-icon-wrap">
+                <span class="modal-symbol" id="modal-symbol">X</span>
+            </div>
+            <h2 id="modal-title" class="modal-title">PLAYER X WINS!</h2>
+            <p id="modal-subtitle" class="modal-subtitle">Brilliant move! You dominated the board.</p>
+            <div class="modal-actions">
+                <button id="modal-play-again-btn" class="btn btn-primary btn-glow">
+                    <i class="fa-solid fa-play"></i> Play Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
